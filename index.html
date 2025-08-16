@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Nosso Amor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Biblioteca de confetes -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* Reset padrão */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(345deg, #000, #fff);
+      color: #fff;
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+    }
+
+    img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid white;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: row;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 15px 25px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .sim {
+      background-color: white;
+      color: black;
+    }
+
+    .sim:hover {
+      background-color: #ccc;
+    }
+
+    .nao {
+      background-color: red;
+      color: white;
+    }
+
+    .nao:hover {
+      background-color: darkred;
+    }
+
+    #mensagemFinal {
+      margin-top: 30px;
+      font-size: 1.4rem;
+    }
+
+    #cronometro {
+      font-size: 1.6rem;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    /* Corações caindo */
+    .heart {
+      position: fixed;
+      top: -40px;
+      font-size: 24px;
+      color: red;
+      animation: fall linear infinite;
+      opacity: 0.8;
+      z-index: 0;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity: 0;
+      }
+    }
+
+    /* Responsividade */
+    @media (max-width: 600px) {
+
+        body{
+            background-image: url(balloon-1046660_1920.jpg);
+            background-size: cover;
+        }
+
+        
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      img {
+        width: 140px;
+        height: 140px;
+      }
+
+      button {
+        font-size: 1rem;
+        padding: 12px 20px;
+      }
+
+      #cronometro {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <img src="FêEGui.jpg" alt="Foto do Casal">
+  <h1>Fernanda, quer casar comigo? 💍</h1>
+
+  <div class="buttons">
+    <button class="sim" onclick="responder(true)">Sim ❤️</button>
+    <button class="nao" onclick="responder(false)">Não 😢</button>
+  </div>
+
+  <div id="mensagemFinal"></div>
+  <div id="cronometro"></div>
+
+  <script>
+    let coracoesInterval;
+    let inicio;
+
+    // Verifica se já foi dito SIM antes e continua o cronômetro
+    window.onload = function () {
+      const salvo = localStorage.getItem("inicioSim");
+      if (salvo) {
+        inicio = new Date(salvo);
+        mostrarMensagemFinal();
+        iniciarCronometro();
+        iniciarCoracoes();
+      }
+    }
+
+    function responder(resposta) {
+      document.querySelector('.buttons').style.display = 'none';
+
+      if (resposta) {
+        inicio = new Date();
+        localStorage.setItem("inicioSim", inicio); // salva no navegador
+
+        mostrarMensagemFinal();
+        iniciarCronometro();
+        iniciarCoracoes();
+        soltarConfete();
+      } else {
+        document.getElementById('mensagemFinal').innerText = 'Não esperava isso de você!';
+      }
+    }
+
+    function mostrarMensagemFinal() {
+      document.getElementById('mensagemFinal').innerText = 'Você me fez o homem mais feliz do mundo, Hoje Começa mais um capitulo da nossa historia!';
+    }
+
+    function iniciarCronometro() {
+      setInterval(() => {
+        const agora = new Date();
+        const diff = agora - inicio;
+
+        const segundos = Math.floor(diff / 1000) % 60;
+        const minutos = Math.floor(diff / (1000 * 60)) % 60;
+        const horas = Math.floor(diff / (1000 * 60 * 60));
+
+        document.getElementById('cronometro').innerText =
+          `Tempo desde o SIM: ${String(horas).padStart(2, '0')}h ${String(minutos).padStart(2, '0')}min ${String(segundos).padStart(2, '0')}s`;
+      }, 1000);
+    }
+
+    function iniciarCoracoes() {
+      coracoesInterval = setInterval(() => {
+        const coracao = document.createElement('div');
+        coracao.classList.add('heart');
+        coracao.innerText = '❤️';
+        coracao.style.left = Math.random() * 100 + 'vw';
+        coracao.style.animationDuration = (2 + Math.random() * 3) + 's';
+        document.body.appendChild(coracao);
+        setTimeout(() => coracao.remove(), 5000);
+      }, 200);
+    }
+
+    function soltarConfete() {
+      // Efeito de confete explosivo ao clicar SIM
+      confetti({
+        particleCount: 150,
+        spread: 80,
+        origin: { y: 0.6 }
+      });
+      // Um extra depois
+      setTimeout(() => {
+        confetti({
+          particleCount: 100,
+          spread: 120,
+          origin: { y: 0.4 }
+        });
+      }, 800);
+    }
+  </script>
+</body>
+</html>
